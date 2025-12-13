@@ -41,17 +41,22 @@ function DebugPrint(...)
     end
 end
 
+if not Config.EnableAutomaticCK then
+    print('[AutomaticCK] Disabled by config.')
+    return
+end
+
 if FrameWork == "esx" then
-    AddEventHandler('esx:playerLoaded', function (playerId, xPlayer, isNew)
+    AddEventHandler('esx:playerLoaded', function(playerId, xPlayer, isNew)
         UpdateLastLogin(xPlayer.identifier)
-        DebugPrint('Player loaded: ' .. xPlayer.identifier )
+        DebugPrint('Player loaded: ' .. xPlayer.identifier)
     end)
 
-    AddEventHandler('esx:playerLogout', function (playerId)
+    AddEventHandler('esx:playerLogout', function(playerId)
         local xPlayer = ESX.GetPlayerFromId(playerId)
         if xPlayer then
             UpdateLastLogin(xPlayer.identifier)
-            DebugPrint('Player logged out: ' .. xPlayer.identifier )
+            DebugPrint('Player logged out: ' .. xPlayer.identifier)
         end
     end)
 elseif FrameWork == "qb" then
@@ -202,6 +207,8 @@ local function cleanOldBackups()
 end
 
 function doCharacterKill(identifier)
+    if not Config.EnableAutomaticCK then return end
+
     local backupData = { identifier = identifier, tables = {} }
     local tablesProcessed = 0
     local totalTables = #Config.Tables
@@ -233,6 +240,8 @@ function doCharacterKill(identifier)
 end
 
 function checkInactivePlayers()
+    if not Config.EnableAutomaticCK then return end
+
     local inactivityDateTime = GetInactivityDateTime()
     print("Checking players inactive since: " .. inactivityDateTime)
 
@@ -293,13 +302,16 @@ local function getCronExpression(intervalInMinutes)
     end
 end
 
-local cronExpression = getCronExpression(Config.CheckAutomatically)
-DebugPrint('Cron expression: ' .. cronExpression)
-lib.cron.new(cronExpression, function()
-    print('=== AUTOMATIC CK TRIGGERED ===')
-    checkInactivePlayers()
-    cleanOldBackups()
-end)
+if Config.EnableAutomaticCK then
+    local cronExpression = getCronExpression(Config.CheckAutomatically)
+    DebugPrint('Cron expression: ' .. cronExpression)
+
+    lib.cron.new(cronExpression, function()
+        print('=== AUTOMATIC CK TRIGGERED ===')
+        checkInactivePlayers()
+        cleanOldBackups()
+    end)
+end
 
 RegisterCommand("restoreBackup", function(source, args, rawCommand)
     if source ~= 0 then

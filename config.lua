@@ -3,6 +3,8 @@ Config = {}
 Config.FrameWork = 'auto' -- 'auto', 'esx' or 'qb'
 Config.ESXVer = 'new' -- 'new' for esx legacy and 'old' for esx 1.2x
 
+Config.EnableAutomaticCK = true -- Enables the automatic character wipe system (it will still add the login date_time)
+
 Config.AutomaticCKTrigger = 90 -- Player has to not join the server for this ammount of days for the automatic CK to work on its player
 Config.CheckAutomatically = 120  -- Checks automatically every X minutes if there is a player that needs a CK.
 
