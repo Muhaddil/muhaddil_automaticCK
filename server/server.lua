@@ -43,7 +43,6 @@ end
 
 if not Config.EnableAutomaticCK then
     print('[AutomaticCK] Disabled by config.')
-    return
 end
 
 if FrameWork == "esx" then
@@ -276,7 +275,8 @@ end
 
 AddEventHandler('onResourceStart', function(resourceName)
     if (GetCurrentResourceName() ~= resourceName) then return end
-
+    if not Config.EnableAutomaticCK then return end
+    
     MySQL.ready(function()
         Wait(1000)
         print('=== AUTOMATIC CK TRIGGERED ON RESOURCE START ===')
